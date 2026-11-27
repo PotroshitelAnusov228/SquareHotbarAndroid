@@ -126,7 +126,7 @@ public final class SquareHotbarClient implements ClientModInitializer {
         int x = Math.round(screenWidth * xPosition);
         int y = Math.round(screenHeight * yPosition);
 
-        int selectedSlot = client.player.getInventory().getSelectedSlot();
+        int selectedSlot = client.player.getInventory().selectedSlot;
 
         // Slot backgrounds.
         for (int row = 0; row < 3; row++) {
