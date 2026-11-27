@@ -171,10 +171,17 @@ public final class SquareHotbarClient implements ClientModInitializer {
                 ItemStack stack = client.player.getInventory().getStack(slot);
 
                 if (!stack.isEmpty()) {
-                    int itemX = slotX + (slotSize - 16) / 2;
-                    int itemY = slotY + (slotSize - 16) / 2;
-                    context.drawItem(stack, itemX, itemY);
-                    context.drawItemInSlot(client.textRenderer, stack, itemX, itemY);
+                    float itemScale = slotSize / 20.0f;
+                    float renderedItemSize = 16.0f * itemScale;
+                    float itemX = slotX + (slotSize - renderedItemSize) / 2.0f;
+                    float itemY = slotY + (slotSize - renderedItemSize) / 2.0f;
+
+                    context.getMatrices().push();
+                    context.getMatrices().translate(itemX, itemY, 0.0);
+                    context.getMatrices().scale(itemScale, itemScale, 1.0f);
+                    context.drawItem(stack, 0, 0);
+                    context.drawItemInSlot(client.textRenderer, stack, 0, 0);
+                    context.getMatrices().pop();
                 }
             }
         }
