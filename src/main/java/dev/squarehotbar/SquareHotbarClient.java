@@ -14,7 +14,6 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.InputStream;
@@ -26,9 +25,6 @@ import java.util.Properties;
 public final class SquareHotbarClient implements ClientModInitializer {
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir()
         .resolve("squarehotbar.properties");
-
-    private static final Identifier SLOT_TEXTURE =
-        Identifier.of("squarehotbar", "textures/gui/slot.png");
 
     private static float xPosition = 0.195f;
     private static float yPosition = 0.174f;
@@ -128,24 +124,22 @@ public final class SquareHotbarClient implements ClientModInitializer {
 
         int selectedSlot = client.player.getInventory().selectedSlot;
 
-        // Slot backgrounds.
+        // Separate translucent black cells with subtle borders; no vanilla slot texture.
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
                 int slotX = x + col * (slotSize + gap);
                 int slotY = y + row * (slotSize + gap);
-                context.drawTexture(
-                    SLOT_TEXTURE, slotX, slotY, 0.0f, 0.0f,
-                    slotSize, slotSize, 22, 22
-                );
+
+                context.fill(slotX, slotY, slotX + slotSize, slotY + slotSize, 0x99000000);
+
+                int border = 1;
+                int borderColor = 0x99FFFFFF;
+                context.fill(slotX, slotY, slotX + slotSize, slotY + border, borderColor);
+                context.fill(slotX, slotY + slotSize - border, slotX + slotSize, slotY + slotSize, borderColor);
+                context.fill(slotX, slotY, slotX + border, slotY + slotSize, borderColor);
+                context.fill(slotX + slotSize - border, slotY, slotX + slotSize, slotY + slotSize, borderColor);
             }
         }
-
-        // One dark outer frame around the complete panel.
-        int frame = 2;
-        context.fill(x - frame, y - frame, x + total + frame, y, 0xFF000000);
-        context.fill(x - frame, y + total, x + total + frame, y + total + frame, 0xFF000000);
-        context.fill(x - frame, y, x, y + total, 0xFF000000);
-        context.fill(x + total, y, x + total + frame, y + total, 0xFF000000);
 
         // White selected-slot outline.
         int selectedCol = selectedSlot % 3;
@@ -162,7 +156,7 @@ public final class SquareHotbarClient implements ClientModInitializer {
         context.fill(selectedX + slotSize, selectedY,
             selectedX + slotSize + outline, selectedY + slotSize, 0xFFFFFFFF);
 
-        // Item icons, stack counts and durability bars.
+        // Item icons, stack counts and durability bars remain unchanged.
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
                 int slot = row * 3 + col;
